@@ -2,8 +2,30 @@
 test_response.json
 test_codeboarding/
 
+# Local test harness output (scripts/run_local.sh)
+.cb-local/
+
+# Dependencies
+node_modules/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# CodeBoarding generated artifacts are managed by sync mode.
+# Keep them ignored for humans; the action force-adds the files it owns.
+.codeboarding/
+docs/development/architecture.md
+
 # Environment files
 .env
+
+# Secrets / credentials — never commit GitHub App private keys or similar.
+# (e.g. codeboarding-review.<date>.private-key.pem downloaded for CI setup.)
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Logs
 *.log

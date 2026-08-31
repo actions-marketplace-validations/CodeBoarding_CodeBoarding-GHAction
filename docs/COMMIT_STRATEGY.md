@@ -1,0 +1,149 @@
+# Baseline, cache, and artifact strategy
+
+Where CodeBoarding keeps analysis state, and how a review run finds the two
+graphs it compares.
+
+## Three stores
+
+| Store | Holds | Lifetime | Who can read it |
+|---|---|---|---|
+| **Git** (`sync` commits) | `.codeboarding/` on the target branch | forever | anyone with repo read |
+| **Workflow artifacts** | every analysis this action reuses or publishes | a retention window | any run with `actions: read`, plus humans |
+| ~~Actions cache~~ | — | — | not used |
+
+The cache is deliberately not used. GitHub gives comment-triggered runs a
+read-only cache token, so a `/codeboarding` run — which is what a webview refresh
+posts — could never save what it computed, and cache entries written by a pull
+request run are invisible to every other ref. Artifacts are readable and writable
+from every trigger, so one store serves all of them.
+
+The cost of that choice: reading another run's artifact needs `actions: read` on
+the consumer's token, and artifact storage is billed past a plan allowance while
+cache was free. Retention is the lever — see below.
+
+## What a run publishes
+
+**A review run**
+
+| Artifact | Contents | Retention | Read by |
+|---|---|---|---|
+| `codeboarding-review-<run>-<attempt>` | `analysis.json`, `health_report.json`, `metadata.json` | 14 days | the webview, humans |
+| `codeboarding-base-<cfg>-<merge_base>` | the merge base's own analysis | 30 days, renewed while still referenced | any later review forking from that commit |
+| `codeboarding-warmstart-<cfg>-pr<N>` | the working directory: graph, pickle, fingerprint, gate | **1 day**, configurable | only the next run of that pull request |
+
+Bundles carry analysis state, not the engine's scratch: run logs and lock files
+are stripped before publication, since no reader inflates them and every fetch
+pays for them. Health configuration stays, because a run seeded from a bundle
+reads it.
+
+The base graph is published only by the run that *computed* it, so it is written
+about once per merge base rather than once per run — with two exceptions. A
+review artifact references a base by id for its whole retention, so a base about
+to expire inside that window is republished rather than left dangling under a
+review that outlives it. And when no artifact holds the base at all, because the
+upload failed or because a fork review publishes nothing, the review artifact
+carries the graph inline and leaves `base_artifact` empty: a reader should prefer
+an inline `base_analysis.json` and fall back to the named artifact — ten runs on one pull request
+would otherwise store ten identical copies, which measured at exactly half the
+artifact.
+
+**Every bundle carries a `metadata.json` naming its `kind`** — `review`, `base`
+or `warmstart`. Without it a base bundle is an `analysis.json` and nothing else,
+which unpacks exactly like a head artifact and would be rendered as one by a
+reader that resolved the wrong name. Assert on `kind` rather than inferring from
+the payload.
+
+`metadata.json` in the review artifact names the base artifact so a reader can
+fetch it without reconstructing the name:
+
+Types are part of the contract, not an accident of how the file is written:
+`merge_base_resolved` is a JSON **boolean**, everything else is a string. A
+string `"false"` is truthy in most consumers, so a caveat keyed on it silently
+never fires.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `head_sha` | string | the commit `analysis.json` describes |
+| `pr_base_sha` | string | the merge base, under the name the webview resolves |
+| `merge_base_sha` | string | the same value under this action's own name |
+| `base_artifact` | string | the artifact holding the graph that was compared against |
+| `base_artifact_id` | string | **which one**, since two artifacts can share that name and disagree: the engine is not deterministic, and a sync run publishes bases for the same commit |
+| `merge_base_resolved` | **boolean** | `false` means the merge base could not be resolved, so the comparison is against `base_sha` |
+| `base_sha` | string | the base branch tip when the event fired — *not* what was compared against |
+| `pr_number`, `mode`, `seed_source`, `chain_depth` | string | provenance; nothing rendering a diagram needs them |
+
+**A sync run** publishes the base graph under both the commit it analyzed and the
+baseline commit it writes on top, because a pull request opened either side of
+that commit has a different merge base.
+
+## Retention is what costs
+
+Artifacts are charged by size × time, so the three windows are set by what reads
+them:
+
+- **14 days** for the review artifact — the dominant cost, since it is the one
+  kept for weeks. A pull request open longer loses its rendered analysis until
+  someone asks for it again, which costs one incremental over the pull request:
+  the base graph is still published, so nothing re-analyzes the base.
+- **30 days** for a base graph, which must outlive every review that names it.
+  The renewal threshold is the review's own retention, so the surplus — 16 days
+  here — is how long a base is reused before being republished.
+- **1 day** for the warm-start bundle, since only the next run reads it. This is
+  `warmstart_retention_days` if a repository wants longer. It behaves like the
+  old cache eviction: a pull request left alone longer than the window
+  re-derives from the base.
+
+## How a review resolves its two graphs
+
+**Base**, first match wins:
+
+| Source | Engine cost |
+|---|---|
+| the published `codeboarding-base-<cfg>-<merge_base>` artifact | none |
+| no artifact — check out the merge base, seed from the baseline committed there, catch up | one incremental |
+| no committed baseline either | full analysis |
+
+A trusted run that computed the base publishes it, so the next pull request
+forking from that commit gets the first row.
+
+**Head**, first match wins:
+
+| Source | Covers |
+|---|---|
+| this pull request's warm-start bundle | only the commits pushed since that run |
+| nothing to fetch: first run, moved merge base, changed config, or a fork | the whole pull request |
+
+A restored bundle is used only when it grew from the very base graph this run
+diffs against, recorded as a digest in `origin.json`. Two runs of the engine over
+one commit need not name components identically, so a head descended from one
+base and a diagram drawn against another would report changes nobody made.
+
+## Trust boundary
+
+`static_analysis.pkl` is a Python pickle, so state derived from code the
+repository does not control must never be loaded by a privileged run. With the
+cache, GitHub enforced that. With artifacts there is no platform boundary, so the
+rule is simply that **a fork pull request has no lineage**: it is reviewed on
+request, every review starts from the base, and it publishes no warm-start bundle
+and no base graph. Nothing it produces is ever read.
+
+Reading is guarded too, not just publishing. These artifact names are
+predictable, and a pull request from a fork can add a workflow that uploads one:
+its run is hosted here, so the artifact lands in this repository's store. A
+bundle is therefore only read when the run that produced it had the same head
+repository as the repository it ran in. Anything else is ignored, with a warning.
+
+One consequence for readers: a fork review that had to compute the base itself
+publishes nothing, so it carries `base_analysis.json` inside its own review
+artifact and leaves `base_artifact` empty. Prefer the inline copy when it is
+there, and fall back to the named artifact otherwise.
+
+Reuse is best effort throughout. A missing or expired artifact, or a token
+without `actions: read`, falls back to deriving the base directly — which is what
+every run did before any of this existed.
+
+**GitHub Enterprise Server.** `actions/upload-artifact@v4` is not supported
+there, which is why the review artifact has always been restricted to
+github.com. The stored analyses are restricted the same way, so a GHES review
+derives the base from the committed baseline on every run. That is the same work
+it did before, just without the reuse.

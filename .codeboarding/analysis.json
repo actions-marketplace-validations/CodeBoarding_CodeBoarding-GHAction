@@ -1,0 +1,1194 @@
+{
+  "metadata": {
+    "generated_at": "2026-08-27T22:07:31.172175+00:00",
+    "source_tree_hash": "45d4a852909af066180c6578637fd17aac28c0bdac8a5b687a7669c9c2cbbfb7",
+    "repo_name": ".codeboarding-target",
+    "depth_level": 1,
+    "depth_cap": 2,
+    "file_coverage_summary": {
+      "total_files": 38,
+      "analyzed": 4,
+      "not_analyzed": 34,
+      "not_analyzed_by_reason": {
+        "other": 23,
+        "codeboardingignore": 11
+      }
+    }
+  },
+  "description": "This architecture comprises the helper scripts driving repository analysis, OIDC token relaying for secure authentication, and architectural diff-to-Mermaid diagram generation within GitHub Actions workflows. The main flow involves executing the CodeBoarding repository analysis CLI, proxying authenticated requests through a local OIDC token relay server, computing structural and relation diffs between revisions, and rendering the resulting architectural changes as Mermaid diagrams.",
+  "files": {
+    "scripts/diff_to_mermaid.py": {
+      "method_keys": [
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._relation_dict",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._project_analysis",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._project_analysis.project_level",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.read_analysis_json",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.load_analysis",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._comp_id",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._comp_name",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._file_methods",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._methods_by_file",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._has_structural_changes",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._has_method_changes",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._analysis_changes",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._analysis_changes.content_changed",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._owns_analysis_change",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._rel_key",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._diff_relations",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._has_changes",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._diff_components",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.build_diff",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._sanitize",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._esc",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._truncate",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._display_status",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._Scope",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._Scope.__init__",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._Scope.resolve",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._filter_changed",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._filter_changed.touches",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._init_directive",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._count_changed_components",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._has_changed_relations",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid.build",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid.build.emit_edges",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid.build.emit_level",
+        "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.main"
+      ],
+      "content_hash": "be4401b5ff279bd6",
+      "module_hash": "76cbae741d0dd615"
+    },
+    "scripts/oidc_relay.py": {
+      "method_keys": [
+        "scripts/oidc_relay.py|scripts.oidc_relay.RelayConfig",
+        "scripts/oidc_relay.py|scripts.oidc_relay._with_audience",
+        "scripts/oidc_relay.py|scripts.oidc_relay._mint_oidc_token",
+        "scripts/oidc_relay.py|scripts.oidc_relay._authorization",
+        "scripts/oidc_relay.py|scripts.oidc_relay._upstream_url",
+        "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler",
+        "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler.log_message",
+        "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler.config",
+        "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler._request_body",
+        "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler._send",
+        "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler._handle",
+        "scripts/oidc_relay.py|scripts.oidc_relay.RelayServer",
+        "scripts/oidc_relay.py|scripts.oidc_relay.RelayServer.__init__",
+        "scripts/oidc_relay.py|scripts.oidc_relay.main"
+      ],
+      "content_hash": "5af0d8557c0af6e0",
+      "module_hash": "581a285c4c8aad4a"
+    },
+    "scripts/analyze_repository.py": {
+      "method_keys": [
+        "scripts/analyze_repository.py|scripts.analyze_repository.AnalysisError",
+        "scripts/analyze_repository.py|scripts.analyze_repository._parse_bool",
+        "scripts/analyze_repository.py|scripts.analyze_repository._parse_cli_response",
+        "scripts/analyze_repository.py|scripts.analyze_repository._run_command",
+        "scripts/analyze_repository.py|scripts.analyze_repository.main"
+      ],
+      "content_hash": "03f39d1ac2f146ec",
+      "module_hash": "621ccc2626ad8f2a"
+    },
+    "scripts/action/credential_check.py": {
+      "method_keys": [
+        "scripts/action/credential_check.py|scripts.action.credential_check.ConfigError",
+        "scripts/action/credential_check.py|scripts.action.credential_check.ConfigError.__init__",
+        "scripts/action/credential_check.py|scripts.action.credential_check.secrets_url",
+        "scripts/action/credential_check.py|scripts.action.credential_check.workflow_path",
+        "scripts/action/credential_check.py|scripts.action.credential_check._add_secret",
+        "scripts/action/credential_check.py|scripts.action.credential_check._wire_it",
+        "scripts/action/credential_check.py|scripts.action.credential_check.load_table",
+        "scripts/action/credential_check.py|scripts.action.credential_check._unquote",
+        "scripts/action/credential_check.py|scripts.action.credential_check._clean_key",
+        "scripts/action/credential_check.py|scripts.action.credential_check.read_inputs",
+        "scripts/action/credential_check.py|scripts.action.credential_check.owner_of",
+        "scripts/action/credential_check.py|scripts.action.credential_check._provider_list",
+        "scripts/action/credential_check.py|scripts.action.credential_check._reject_provider_inputs",
+        "scripts/action/credential_check.py|scripts.action.credential_check._require_id_token",
+        "scripts/action/credential_check.py|scripts.action.credential_check._resolve_byok",
+        "scripts/action/credential_check.py|scripts.action.credential_check.resolve",
+        "scripts/action/credential_check.py|scripts.action.credential_check._is_endpoint",
+        "scripts/action/credential_check.py|scripts.action.credential_check._safe_endpoint",
+        "scripts/action/credential_check.py|scripts.action.credential_check._pays",
+        "scripts/action/credential_check.py|scripts.action.credential_check.reported_provider",
+        "scripts/action/credential_check.py|scripts.action.credential_check.plan_headline",
+        "scripts/action/credential_check.py|scripts.action.credential_check.plan_summary",
+        "scripts/action/credential_check.py|scripts.action.credential_check.write_auth_dir",
+        "scripts/action/credential_check.py|scripts.action.credential_check.main"
+      ],
+      "content_hash": "3a283497aacba653",
+      "module_hash": "32f1bd213d8a350f"
+    }
+  },
+  "methods_index": {
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._relation_dict": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._relation_dict",
+      "start_line": 50,
+      "end_line": 58,
+      "type": "FUNCTION",
+      "content_hash": "801e1bc47ec57702"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._project_analysis": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._project_analysis",
+      "start_line": 61,
+      "end_line": 77,
+      "type": "FUNCTION",
+      "content_hash": "d61d2932a460e6a6"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._project_analysis.project_level": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._project_analysis.project_level",
+      "start_line": 65,
+      "end_line": 74,
+      "type": "FUNCTION",
+      "content_hash": "0026422919ed0eb4"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.read_analysis_json": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid.read_analysis_json",
+      "start_line": 80,
+      "end_line": 84,
+      "type": "FUNCTION",
+      "content_hash": "47fd5e4824a8bbe9"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.load_analysis": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid.load_analysis",
+      "start_line": 87,
+      "end_line": 105,
+      "type": "FUNCTION",
+      "content_hash": "0ee6340a01cf0317"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._comp_id": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._comp_id",
+      "start_line": 111,
+      "end_line": 112,
+      "type": "FUNCTION",
+      "content_hash": "0cb8d9398468a0e6"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._comp_name": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._comp_name",
+      "start_line": 115,
+      "end_line": 116,
+      "type": "FUNCTION",
+      "content_hash": "399b6e3662e7ce1f"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._file_methods": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._file_methods",
+      "start_line": 119,
+      "end_line": 120,
+      "type": "FUNCTION",
+      "content_hash": "b54d71b9e1b80e63"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._methods_by_file": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._methods_by_file",
+      "start_line": 123,
+      "end_line": 130,
+      "type": "FUNCTION",
+      "content_hash": "4ba9b19ab0f246f2"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._has_structural_changes": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._has_structural_changes",
+      "start_line": 133,
+      "end_line": 136,
+      "type": "FUNCTION",
+      "content_hash": "d4511a8ccbf2073d"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._has_method_changes": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._has_method_changes",
+      "start_line": 139,
+      "end_line": 144,
+      "type": "FUNCTION",
+      "content_hash": "737fc9898cef0f98"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._analysis_changes": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._analysis_changes",
+      "start_line": 147,
+      "end_line": 175,
+      "type": "FUNCTION",
+      "content_hash": "4e8c5293d5affc7a"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._analysis_changes.content_changed": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._analysis_changes.content_changed",
+      "start_line": 150,
+      "end_line": 153,
+      "type": "FUNCTION",
+      "content_hash": "400f66db1dad81fa"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._owns_analysis_change": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._owns_analysis_change",
+      "start_line": 178,
+      "end_line": 193,
+      "type": "FUNCTION",
+      "content_hash": "2517e5dff08a1eac"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._rel_key": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._rel_key",
+      "start_line": 196,
+      "end_line": 199,
+      "type": "FUNCTION",
+      "content_hash": "e8de4cfb9ef31082"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._diff_relations": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._diff_relations",
+      "start_line": 202,
+      "end_line": 248,
+      "type": "FUNCTION",
+      "content_hash": "652dc3832988ab8d"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._has_changes": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._has_changes",
+      "start_line": 251,
+      "end_line": 259,
+      "type": "FUNCTION",
+      "content_hash": "785661b1b374b761"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._diff_components": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._diff_components",
+      "start_line": 262,
+      "end_line": 307,
+      "type": "FUNCTION",
+      "content_hash": "7f3d3b547750caa7"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.build_diff": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid.build_diff",
+      "start_line": 310,
+      "end_line": 333,
+      "type": "FUNCTION",
+      "content_hash": "03d7ac8c994d57db"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._sanitize": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._sanitize",
+      "start_line": 339,
+      "end_line": 341,
+      "type": "FUNCTION",
+      "content_hash": "0c4a83ab88d80bc0"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._esc": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._esc",
+      "start_line": 363,
+      "end_line": 369,
+      "type": "FUNCTION",
+      "content_hash": "e45c5105d8af2dc4"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._truncate": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._truncate",
+      "start_line": 372,
+      "end_line": 374,
+      "type": "FUNCTION",
+      "content_hash": "751d4ca80e5e5268"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._display_status": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._display_status",
+      "start_line": 377,
+      "end_line": 378,
+      "type": "FUNCTION",
+      "content_hash": "d5b585da051d6666"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._Scope": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._Scope",
+      "start_line": 381,
+      "end_line": 425,
+      "type": "CLASS",
+      "content_hash": "95389df8539e5091"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._Scope.__init__": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._Scope.__init__",
+      "start_line": 392,
+      "end_line": 414,
+      "type": "METHOD",
+      "content_hash": "f1143a47440e417d"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._Scope.resolve": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._Scope.resolve",
+      "start_line": 416,
+      "end_line": 425,
+      "type": "METHOD",
+      "content_hash": "5bfc527e15cdf1cd"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._filter_changed": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._filter_changed",
+      "start_line": 428,
+      "end_line": 470,
+      "type": "FUNCTION",
+      "content_hash": "91c6dccaa5a809e1"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._filter_changed.touches": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._filter_changed.touches",
+      "start_line": 461,
+      "end_line": 463,
+      "type": "FUNCTION",
+      "content_hash": "e1a0c69dff6f9b3d"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._init_directive": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._init_directive",
+      "start_line": 473,
+      "end_line": 492,
+      "type": "FUNCTION",
+      "content_hash": "90d7c75c50f440b4"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._count_changed_components": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._count_changed_components",
+      "start_line": 495,
+      "end_line": 502,
+      "type": "FUNCTION",
+      "content_hash": "18a0b2e0cc0785cd"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._has_changed_relations": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid._has_changed_relations",
+      "start_line": 505,
+      "end_line": 509,
+      "type": "FUNCTION",
+      "content_hash": "06ad82ce29818493"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid.render_mermaid",
+      "start_line": 512,
+      "end_line": 639,
+      "type": "FUNCTION",
+      "content_hash": "8b7c6d2420ad9ae7"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid.build": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid.render_mermaid.build",
+      "start_line": 541,
+      "end_line": 614,
+      "type": "FUNCTION",
+      "content_hash": "938fa3c85e73367b"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid.build.emit_edges": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid.render_mermaid.build.emit_edges",
+      "start_line": 552,
+      "end_line": 564,
+      "type": "FUNCTION",
+      "content_hash": "beb1d84227b5ecb3"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid.build.emit_level": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid.render_mermaid.build.emit_level",
+      "start_line": 566,
+      "end_line": 583,
+      "type": "FUNCTION",
+      "content_hash": "bab2f4f0a975b7d6"
+    },
+    "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.main": {
+      "file_path": "scripts/diff_to_mermaid.py",
+      "qualified_name": "scripts.diff_to_mermaid.main",
+      "start_line": 645,
+      "end_line": 686,
+      "type": "FUNCTION",
+      "content_hash": "fbbd7d2293c174c9"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay.RelayConfig": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay.RelayConfig",
+      "start_line": 46,
+      "end_line": 50,
+      "type": "CLASS",
+      "content_hash": "3632668559c52e65"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay._with_audience": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay._with_audience",
+      "start_line": 53,
+      "end_line": 58,
+      "type": "FUNCTION",
+      "content_hash": "971a5179aa4ad7f2"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay._mint_oidc_token": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay._mint_oidc_token",
+      "start_line": 61,
+      "end_line": 76,
+      "type": "FUNCTION",
+      "content_hash": "0e565e1dbadd52a8"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay._authorization": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay._authorization",
+      "start_line": 79,
+      "end_line": 89,
+      "type": "FUNCTION",
+      "content_hash": "4813e4016de16e56"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay._upstream_url": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay._upstream_url",
+      "start_line": 92,
+      "end_line": 93,
+      "type": "FUNCTION",
+      "content_hash": "cc1da2077840b7da"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay._RelayHandler",
+      "start_line": 96,
+      "end_line": 152,
+      "type": "CLASS",
+      "content_hash": "7b7f0a8029fdbbfb"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler.log_message": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay._RelayHandler.log_message",
+      "start_line": 99,
+      "end_line": 101,
+      "type": "METHOD",
+      "content_hash": "5582f5e792c4f233"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler.config": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay._RelayHandler.config",
+      "start_line": 104,
+      "end_line": 105,
+      "type": "METHOD",
+      "content_hash": "3e013376a8b08e9e"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler._request_body": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay._RelayHandler._request_body",
+      "start_line": 107,
+      "end_line": 112,
+      "type": "METHOD",
+      "content_hash": "241957adb1e5b9e1"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler._send": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay._RelayHandler._send",
+      "start_line": 114,
+      "end_line": 122,
+      "type": "METHOD",
+      "content_hash": "9053ff5f576377c8"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler._handle": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay._RelayHandler._handle",
+      "start_line": 124,
+      "end_line": 146,
+      "type": "METHOD",
+      "content_hash": "3fca0973865e684e"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay.RelayServer": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay.RelayServer",
+      "start_line": 155,
+      "end_line": 161,
+      "type": "CLASS",
+      "content_hash": "4109cd854afbdd28"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay.RelayServer.__init__": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay.RelayServer.__init__",
+      "start_line": 159,
+      "end_line": 161,
+      "type": "METHOD",
+      "content_hash": "f203daaca01af199"
+    },
+    "scripts/oidc_relay.py|scripts.oidc_relay.main": {
+      "file_path": "scripts/oidc_relay.py",
+      "qualified_name": "scripts.oidc_relay.main",
+      "start_line": 164,
+      "end_line": 183,
+      "type": "FUNCTION",
+      "content_hash": "32cb887f244d21dd"
+    },
+    "scripts/analyze_repository.py|scripts.analyze_repository.AnalysisError": {
+      "file_path": "scripts/analyze_repository.py",
+      "qualified_name": "scripts.analyze_repository.AnalysisError",
+      "start_line": 16,
+      "end_line": 17,
+      "type": "CLASS",
+      "content_hash": "e23f18bc0d32e21b"
+    },
+    "scripts/analyze_repository.py|scripts.analyze_repository._parse_bool": {
+      "file_path": "scripts/analyze_repository.py",
+      "qualified_name": "scripts.analyze_repository._parse_bool",
+      "start_line": 20,
+      "end_line": 29,
+      "type": "FUNCTION",
+      "content_hash": "3de011b556fa2edb"
+    },
+    "scripts/analyze_repository.py|scripts.analyze_repository._parse_cli_response": {
+      "file_path": "scripts/analyze_repository.py",
+      "qualified_name": "scripts.analyze_repository._parse_cli_response",
+      "start_line": 32,
+      "end_line": 66,
+      "type": "FUNCTION",
+      "content_hash": "064ec779cc59420b"
+    },
+    "scripts/analyze_repository.py|scripts.analyze_repository._run_command": {
+      "file_path": "scripts/analyze_repository.py",
+      "qualified_name": "scripts.analyze_repository._run_command",
+      "start_line": 69,
+      "end_line": 90,
+      "type": "FUNCTION",
+      "content_hash": "001ae1f8af80eaf8"
+    },
+    "scripts/analyze_repository.py|scripts.analyze_repository.main": {
+      "file_path": "scripts/analyze_repository.py",
+      "qualified_name": "scripts.analyze_repository.main",
+      "start_line": 93,
+      "end_line": 137,
+      "type": "FUNCTION",
+      "content_hash": "e807c9b057c463bf"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.ConfigError": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.ConfigError",
+      "start_line": 57,
+      "end_line": 71,
+      "type": "CLASS",
+      "content_hash": "426011d5d2230adc"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.ConfigError.__init__": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.ConfigError.__init__",
+      "start_line": 66,
+      "end_line": 71,
+      "type": "METHOD",
+      "content_hash": "f81c95d089278b17"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.secrets_url": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.secrets_url",
+      "start_line": 74,
+      "end_line": 80,
+      "type": "FUNCTION",
+      "content_hash": "1fc04b1cfa8fc297"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.workflow_path": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.workflow_path",
+      "start_line": 83,
+      "end_line": 94,
+      "type": "FUNCTION",
+      "content_hash": "f324e18326d069a1"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._add_secret": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._add_secret",
+      "start_line": 97,
+      "end_line": 101,
+      "type": "FUNCTION",
+      "content_hash": "492b070772034e92"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._wire_it": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._wire_it",
+      "start_line": 104,
+      "end_line": 110,
+      "type": "FUNCTION",
+      "content_hash": "47d7f21707b95795"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.load_table": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.load_table",
+      "start_line": 113,
+      "end_line": 114,
+      "type": "FUNCTION",
+      "content_hash": "883b027dcd4a1f81"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._unquote": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._unquote",
+      "start_line": 117,
+      "end_line": 121,
+      "type": "FUNCTION",
+      "content_hash": "d76d75a01207b5c3"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._clean_key": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._clean_key",
+      "start_line": 124,
+      "end_line": 136,
+      "type": "FUNCTION",
+      "content_hash": "7022f1f27f479e9a"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.read_inputs": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.read_inputs",
+      "start_line": 139,
+      "end_line": 149,
+      "type": "FUNCTION",
+      "content_hash": "63027aa36242eaee"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.owner_of": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.owner_of",
+      "start_line": 152,
+      "end_line": 156,
+      "type": "FUNCTION",
+      "content_hash": "642022ffe104707b"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._provider_list": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._provider_list",
+      "start_line": 159,
+      "end_line": 160,
+      "type": "FUNCTION",
+      "content_hash": "dc5cdf89617abb12"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._reject_provider_inputs": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._reject_provider_inputs",
+      "start_line": 163,
+      "end_line": 174,
+      "type": "FUNCTION",
+      "content_hash": "74b7a440fc4d6a4f"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._require_id_token": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._require_id_token",
+      "start_line": 177,
+      "end_line": 196,
+      "type": "FUNCTION",
+      "content_hash": "d851b0187fc2ff80"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._resolve_byok": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._resolve_byok",
+      "start_line": 199,
+      "end_line": 243,
+      "type": "FUNCTION",
+      "content_hash": "450353451688c808"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.resolve": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.resolve",
+      "start_line": 246,
+      "end_line": 311,
+      "type": "FUNCTION",
+      "content_hash": "61ef327e9a6141da"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._is_endpoint": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._is_endpoint",
+      "start_line": 314,
+      "end_line": 316,
+      "type": "FUNCTION",
+      "content_hash": "d2e340c8c4019c62"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._safe_endpoint": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._safe_endpoint",
+      "start_line": 319,
+      "end_line": 337,
+      "type": "FUNCTION",
+      "content_hash": "fe29000746501ef5"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check._pays": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check._pays",
+      "start_line": 340,
+      "end_line": 358,
+      "type": "FUNCTION",
+      "content_hash": "5b05786790186cee"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.reported_provider": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.reported_provider",
+      "start_line": 361,
+      "end_line": 372,
+      "type": "FUNCTION",
+      "content_hash": "74017705ae0828bb"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.plan_headline": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.plan_headline",
+      "start_line": 375,
+      "end_line": 380,
+      "type": "FUNCTION",
+      "content_hash": "524ee91b9da8fbdf"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.plan_summary": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.plan_summary",
+      "start_line": 383,
+      "end_line": 409,
+      "type": "FUNCTION",
+      "content_hash": "e651d73f54fb8285"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.write_auth_dir": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.write_auth_dir",
+      "start_line": 412,
+      "end_line": 452,
+      "type": "FUNCTION",
+      "content_hash": "35b0b557c638ebea"
+    },
+    "scripts/action/credential_check.py|scripts.action.credential_check.main": {
+      "file_path": "scripts/action/credential_check.py",
+      "qualified_name": "scripts.action.credential_check.main",
+      "start_line": 455,
+      "end_line": 492,
+      "type": "FUNCTION",
+      "content_hash": "1d67aac61f0b0b91"
+    }
+  },
+  "components": [
+    {
+      "name": "Diff Analysis Engine",
+      "description": "Computes structural and relational deltas between architecture models, tracking component additions, modifications, and affected method/relation changes.",
+      "key_entities": [
+        {
+          "qualified_name": "scripts.diff_to_mermaid._diff_components",
+          "reference_file": "scripts/diff_to_mermaid.py",
+          "reference_start_line": 262,
+          "reference_end_line": 307
+        },
+        {
+          "qualified_name": "scripts.diff_to_mermaid._diff_relations",
+          "reference_file": "scripts/diff_to_mermaid.py",
+          "reference_start_line": 202,
+          "reference_end_line": 248
+        },
+        {
+          "qualified_name": "scripts.diff_to_mermaid._analysis_changes",
+          "reference_file": "scripts/diff_to_mermaid.py",
+          "reference_start_line": 147,
+          "reference_end_line": 175
+        },
+        {
+          "qualified_name": "scripts.diff_to_mermaid._has_structural_changes",
+          "reference_file": "scripts/diff_to_mermaid.py",
+          "reference_start_line": 133,
+          "reference_end_line": 136
+        }
+      ],
+      "source_cluster_ids": [
+        "1",
+        "4",
+        "5"
+      ],
+      "file_methods": [
+        {
+          "file_path": "scripts/diff_to_mermaid.py",
+          "methods": [
+            "scripts.diff_to_mermaid._relation_dict",
+            "scripts.diff_to_mermaid._project_analysis",
+            "scripts.diff_to_mermaid._project_analysis.project_level",
+            "scripts.diff_to_mermaid.read_analysis_json",
+            "scripts.diff_to_mermaid.load_analysis",
+            "scripts.diff_to_mermaid._file_methods",
+            "scripts.diff_to_mermaid._methods_by_file",
+            "scripts.diff_to_mermaid._has_structural_changes",
+            "scripts.diff_to_mermaid._has_method_changes",
+            "scripts.diff_to_mermaid._analysis_changes",
+            "scripts.diff_to_mermaid._analysis_changes.content_changed",
+            "scripts.diff_to_mermaid._owns_analysis_change",
+            "scripts.diff_to_mermaid._rel_key",
+            "scripts.diff_to_mermaid._diff_relations",
+            "scripts.diff_to_mermaid._has_changes",
+            "scripts.diff_to_mermaid._diff_components",
+            "scripts.diff_to_mermaid.build_diff",
+            "scripts.diff_to_mermaid._init_directive",
+            "scripts.diff_to_mermaid._count_changed_components",
+            "scripts.diff_to_mermaid._has_changed_relations",
+            "scripts.diff_to_mermaid.render_mermaid",
+            "scripts.diff_to_mermaid.render_mermaid.build",
+            "scripts.diff_to_mermaid.main"
+          ]
+        }
+      ],
+      "component_id": "1",
+      "can_expand": false,
+      "components": [],
+      "components_relations": []
+    },
+    {
+      "name": "Mermaid Diagram Renderer",
+      "description": "Formats, scopes, sanitizes, and renders architecture components and relationships into Mermaid diagram syntax.",
+      "key_entities": [
+        {
+          "qualified_name": "scripts.diff_to_mermaid._Scope",
+          "reference_file": "scripts/diff_to_mermaid.py",
+          "reference_start_line": 381,
+          "reference_end_line": 425
+        },
+        {
+          "qualified_name": "scripts.diff_to_mermaid._filter_changed",
+          "reference_file": "scripts/diff_to_mermaid.py",
+          "reference_start_line": 428,
+          "reference_end_line": 470
+        },
+        {
+          "qualified_name": "scripts.diff_to_mermaid._display_status",
+          "reference_file": "scripts/diff_to_mermaid.py",
+          "reference_start_line": 377,
+          "reference_end_line": 378
+        }
+      ],
+      "source_cluster_ids": [
+        "3",
+        "6"
+      ],
+      "file_methods": [
+        {
+          "file_path": "scripts/diff_to_mermaid.py",
+          "methods": [
+            "scripts.diff_to_mermaid._comp_id",
+            "scripts.diff_to_mermaid._comp_name",
+            "scripts.diff_to_mermaid._sanitize",
+            "scripts.diff_to_mermaid._esc",
+            "scripts.diff_to_mermaid._truncate",
+            "scripts.diff_to_mermaid._display_status",
+            "scripts.diff_to_mermaid._Scope",
+            "scripts.diff_to_mermaid._Scope.__init__",
+            "scripts.diff_to_mermaid._Scope.resolve",
+            "scripts.diff_to_mermaid._filter_changed",
+            "scripts.diff_to_mermaid._filter_changed.touches",
+            "scripts.diff_to_mermaid.render_mermaid.build.emit_edges",
+            "scripts.diff_to_mermaid.render_mermaid.build.emit_level"
+          ]
+        }
+      ],
+      "component_id": "2",
+      "can_expand": false,
+      "components": [],
+      "components_relations": []
+    },
+    {
+      "name": "OIDC Relay Handler",
+      "description": "Handles inbound HTTP proxy requests by minting GitHub Actions OIDC tokens and attaching authorization headers before forwarding upstream.",
+      "key_entities": [
+        {
+          "qualified_name": "scripts.oidc_relay._RelayHandler",
+          "reference_file": "scripts/oidc_relay.py",
+          "reference_start_line": 96,
+          "reference_end_line": 152
+        },
+        {
+          "qualified_name": "scripts.oidc_relay._mint_oidc_token",
+          "reference_file": "scripts/oidc_relay.py",
+          "reference_start_line": 61,
+          "reference_end_line": 76
+        },
+        {
+          "qualified_name": "scripts.oidc_relay._authorization",
+          "reference_file": "scripts/oidc_relay.py",
+          "reference_start_line": 79,
+          "reference_end_line": 89
+        },
+        {
+          "qualified_name": "scripts.oidc_relay._upstream_url",
+          "reference_file": "scripts/oidc_relay.py",
+          "reference_start_line": 92,
+          "reference_end_line": 93
+        }
+      ],
+      "source_cluster_ids": [
+        "2"
+      ],
+      "file_methods": [
+        {
+          "file_path": "scripts/oidc_relay.py",
+          "methods": [
+            "scripts.oidc_relay._with_audience",
+            "scripts.oidc_relay._mint_oidc_token",
+            "scripts.oidc_relay._authorization",
+            "scripts.oidc_relay._upstream_url",
+            "scripts.oidc_relay._RelayHandler",
+            "scripts.oidc_relay._RelayHandler.log_message",
+            "scripts.oidc_relay._RelayHandler.config",
+            "scripts.oidc_relay._RelayHandler._request_body",
+            "scripts.oidc_relay._RelayHandler._send",
+            "scripts.oidc_relay._RelayHandler._handle"
+          ]
+        }
+      ],
+      "component_id": "3",
+      "can_expand": false,
+      "components": [],
+      "components_relations": []
+    },
+    {
+      "name": "Repository Analysis Driver",
+      "description": "Invokes the CodeBoarding CLI to perform repository analysis, parses execution output, and handles errors across CI runs.",
+      "key_entities": [
+        {
+          "qualified_name": "scripts.analyze_repository.main",
+          "reference_file": "scripts/analyze_repository.py",
+          "reference_start_line": 93,
+          "reference_end_line": 137
+        },
+        {
+          "qualified_name": "scripts.analyze_repository._run_command",
+          "reference_file": "scripts/analyze_repository.py",
+          "reference_start_line": 69,
+          "reference_end_line": 90
+        },
+        {
+          "qualified_name": "scripts.analyze_repository._parse_cli_response",
+          "reference_file": "scripts/analyze_repository.py",
+          "reference_start_line": 32,
+          "reference_end_line": 66
+        },
+        {
+          "qualified_name": "scripts.analyze_repository.AnalysisError",
+          "reference_file": "scripts/analyze_repository.py",
+          "reference_start_line": 16,
+          "reference_end_line": 17
+        }
+      ],
+      "source_cluster_ids": [
+        "7"
+      ],
+      "file_methods": [
+        {
+          "file_path": "scripts/analyze_repository.py",
+          "methods": [
+            "scripts.analyze_repository.AnalysisError",
+            "scripts.analyze_repository._parse_bool",
+            "scripts.analyze_repository._parse_cli_response",
+            "scripts.analyze_repository._run_command",
+            "scripts.analyze_repository.main"
+          ]
+        }
+      ],
+      "component_id": "4",
+      "can_expand": false,
+      "components": [],
+      "components_relations": []
+    },
+    {
+      "name": "OIDC Relay Server",
+      "description": "Manages configuration parsing and the HTTP server lifecycle for the background OIDC token relay service.",
+      "key_entities": [
+        {
+          "qualified_name": "scripts.oidc_relay.RelayServer",
+          "reference_file": "scripts/oidc_relay.py",
+          "reference_start_line": 155,
+          "reference_end_line": 161
+        },
+        {
+          "qualified_name": "scripts.oidc_relay.RelayConfig",
+          "reference_file": "scripts/oidc_relay.py",
+          "reference_start_line": 46,
+          "reference_end_line": 50
+        },
+        {
+          "qualified_name": "scripts.oidc_relay.main",
+          "reference_file": "scripts/oidc_relay.py",
+          "reference_start_line": 164,
+          "reference_end_line": 183
+        }
+      ],
+      "source_cluster_ids": [
+        "8"
+      ],
+      "file_methods": [
+        {
+          "file_path": "scripts/oidc_relay.py",
+          "methods": [
+            "scripts.oidc_relay.RelayConfig",
+            "scripts.oidc_relay.RelayServer",
+            "scripts.oidc_relay.RelayServer.__init__",
+            "scripts.oidc_relay.main"
+          ]
+        }
+      ],
+      "component_id": "5",
+      "can_expand": false,
+      "components": [],
+      "components_relations": []
+    },
+    {
+      "name": "LLM Credential Resolver",
+      "description": "Validates user-supplied LLM provider inputs, verifies OIDC identity tokens or API keys, and formats preflight diagnostic errors before engine execution.",
+      "key_entities": [],
+      "source_cluster_ids": [
+        "9",
+        "10"
+      ],
+      "file_methods": [
+        {
+          "file_path": "scripts/action/credential_check.py",
+          "methods": [
+            "scripts.action.credential_check.ConfigError",
+            "scripts.action.credential_check.ConfigError.__init__",
+            "scripts.action.credential_check.secrets_url",
+            "scripts.action.credential_check.workflow_path",
+            "scripts.action.credential_check._add_secret",
+            "scripts.action.credential_check._wire_it",
+            "scripts.action.credential_check.load_table",
+            "scripts.action.credential_check._unquote",
+            "scripts.action.credential_check._clean_key",
+            "scripts.action.credential_check.read_inputs",
+            "scripts.action.credential_check.owner_of",
+            "scripts.action.credential_check._provider_list",
+            "scripts.action.credential_check._reject_provider_inputs",
+            "scripts.action.credential_check._require_id_token",
+            "scripts.action.credential_check._resolve_byok",
+            "scripts.action.credential_check.resolve",
+            "scripts.action.credential_check._is_endpoint",
+            "scripts.action.credential_check._safe_endpoint",
+            "scripts.action.credential_check._pays",
+            "scripts.action.credential_check.reported_provider",
+            "scripts.action.credential_check.plan_headline",
+            "scripts.action.credential_check.plan_summary",
+            "scripts.action.credential_check.write_auth_dir",
+            "scripts.action.credential_check.main"
+          ]
+        }
+      ],
+      "component_id": "6",
+      "can_expand": false,
+      "components": [],
+      "components_relations": []
+    }
+  ],
+  "components_relations": [
+    {
+      "relation": "Passes computed structural diffs for diagram generation",
+      "src_name": "Diff Analysis Engine",
+      "dst_name": "Mermaid Diagram Renderer",
+      "evidence": "scripts/diff_to_mermaid.py:main calls build_diff() from the Diff Analysis Engine to construct semantic delta dictionaries (components, components_relations), passing the result into render_mermaid() for formatting and Mermaid diagram synthesis.",
+      "key_edges": [],
+      "src_id": "1",
+      "dst_id": "2",
+      "is_static": true,
+      "all_edges": [
+        {
+          "source": "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._diff_components",
+          "target": "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._comp_name",
+          "call_sites": [
+            {
+              "line": 265,
+              "column": 21
+            },
+            {
+              "line": 270,
+              "column": 39
+            },
+            {
+              "line": 274,
+              "column": 27
+            },
+            {
+              "line": 299,
+              "column": 12
+            }
+          ],
+          "description": ""
+        },
+        {
+          "source": "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.build_diff",
+          "target": "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._comp_name",
+          "call_sites": [
+            {
+              "line": 313,
+              "column": 21
+            },
+            {
+              "line": 315,
+              "column": 43
+            }
+          ],
+          "description": ""
+        },
+        {
+          "source": "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid.build",
+          "target": "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid._filter_changed",
+          "call_sites": [
+            {
+              "line": 543,
+              "column": 13
+            }
+          ],
+          "description": ""
+        },
+        {
+          "source": "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid.build",
+          "target": "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.render_mermaid.build.emit_level",
+          "call_sites": [
+            {
+              "line": 585,
+              "column": 9
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    {
+      "relation": "Produces analysis JSON artifacts consumed for diff computation",
+      "src_name": "Repository Analysis Driver",
+      "dst_name": "Diff Analysis Engine",
+      "evidence": "analyze_repository.py orchestrates CLI analysis runs (codeboarding incremental / full) and outputs analysis.json artifact paths, which are loaded via load_analysis / read_analysis_json by diff_to_mermaid.py to calculate structural and relational differences.",
+      "key_edges": [
+        {
+          "source": "scripts/analyze_repository.py|scripts.analyze_repository.main",
+          "target": "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.load_analysis",
+          "call_sites": [],
+          "description": "Analysis artifacts produced by analyze_repository.py are loaded via load_analysis for diff computation."
+        }
+      ],
+      "src_id": "4",
+      "dst_id": "1",
+      "is_static": false,
+      "all_edges": [
+        {
+          "source": "scripts/analyze_repository.py|scripts.analyze_repository.main",
+          "target": "scripts/diff_to_mermaid.py|scripts.diff_to_mermaid.load_analysis",
+          "call_sites": [],
+          "description": "Analysis artifacts produced by analyze_repository.py are loaded via load_analysis for diff computation."
+        }
+      ]
+    },
+    {
+      "relation": "Dispatches incoming HTTP requests to relay handlers",
+      "src_name": "OIDC Relay Server",
+      "dst_name": "OIDC Relay Handler",
+      "evidence": "RelayServer (inheriting from ThreadingHTTPServer) is initialized with _RelayHandler as its HTTP request handler class and shares its RelayConfig state to process proxied requests.",
+      "key_edges": [
+        {
+          "source": "scripts/oidc_relay.py|scripts.oidc_relay.RelayServer.__init__",
+          "target": "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler",
+          "call_sites": [],
+          "description": "RelayServer initializes _RelayHandler to process incoming HTTP requests."
+        }
+      ],
+      "src_id": "5",
+      "dst_id": "3",
+      "is_static": false,
+      "all_edges": [
+        {
+          "source": "scripts/oidc_relay.py|scripts.oidc_relay.RelayServer.__init__",
+          "target": "scripts/oidc_relay.py|scripts.oidc_relay._RelayHandler",
+          "call_sites": [],
+          "description": ""
+        }
+      ]
+    }
+  ]
+}
